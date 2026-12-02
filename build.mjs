@@ -77,7 +77,7 @@ stage(mm, [
   ['minimax/zeroquarry.mcp.json', 'zeroquarry.mcp.json'],
   ['minimax/README.md', 'README.md'],
   ['minimax/LICENSE', 'LICENSE'],
-  ['icon.png', 'icon.png'],
+  ['assets', 'assets'],
   ['skills', 'skills'],
 ]);
 verify(mm, 'dist/minimax');
@@ -90,7 +90,7 @@ stage(ap, [
   ['.claude-plugin', '.claude-plugin'],
   ['README.md', 'README.md'],
   ['LICENSE', 'LICENSE'],
-  ['icon.png', 'icon.png'],
+  ['assets', 'assets'],
   ['skills', 'skills'],
 ]);
 console.log('  ✓ dist/agent-plugins verified (portable Agent Plugins 1.0 + Claude Code manifest)');
@@ -104,7 +104,7 @@ stage(zcPlugin, [
   ['zcode/commands', 'commands'],
   ['zcode/README.md', 'README.md'],
   ['zcode/LICENSE', 'LICENSE'],
-  ['icon.png', 'icon.png'],
+  ['assets', 'assets'],
   ['skills', 'skills'],
 ]);
 /* ZCode reads a marketplace catalog next to the plugin it points at. */

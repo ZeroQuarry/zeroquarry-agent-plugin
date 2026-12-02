@@ -22,10 +22,13 @@ The live MCP catalog stays authoritative for available skills, supporting files,
 zeroquarry-agent-plugin/
 ├── plugin.json                      # Agent Plugins 1.0 manifest (+ com.openai listing metadata)
 ├── mcp.json                         # Agent Plugins 1.0 MCP config (+ com.openai OAuth hint)
+├── .agents/plugins/
+│   └── marketplace.json             # Codex and ChatGPT repo marketplace
 ├── .claude-plugin/
 │   ├── plugin.json                  # Claude Code / mcode 0.4.0+ manifest
 │   └── marketplace.json             # Claude Code marketplace catalog
-├── icon.png                         # ZeroQuarry brand mark
+├── assets/
+│   └── icon.png                     # shared brand mark used by harness manifests
 ├── skills/                          # the shared core — one copy, every harness
 │   ├── zeroquarry/SKILL.md
 │   ├── zeroquarry-scan/SKILL.md
@@ -50,7 +53,7 @@ zeroquarry-agent-plugin/
 └── LICENSE
 ```
 
-`skills/` is the single source of truth. Harness-specific differences live in the manifests — the portable `extensions` namespaces in `plugin.json` / `mcp.json`, the MiniMax-native manifest under `minimax/`, and the ZCode manifest and slash commands under `zcode/`.
+`skills/` and `assets/icon.png` are shared sources of truth. Harness-specific differences live in the manifests — the portable `extensions` namespaces in `plugin.json` / `mcp.json`, the MiniMax-native manifest under `minimax/`, and the ZCode manifest and slash commands under `zcode/`.
 
 ### Which harness reads what
 
@@ -80,11 +83,13 @@ MiniMax Code rescans its plugins directory automatically and enables a newly dis
 
 ### ChatGPT and Codex
 
-The repository root is already a portable Agent Plugins package. Add it as a marketplace source and install **ZeroQuarry** from the Plugins Directory:
+The repository root is already a portable Agent Plugins package and includes a repo-scoped marketplace catalog at `.agents/plugins/marketplace.json`. From the repository root, add that marketplace in Codex, then install **ZeroQuarry** from the Plugins Directory:
 
 ```bash
-codex plugin marketplace add ./     # catalog: .claude-plugin/marketplace.json
+codex plugin marketplace add ./
 ```
+
+In ChatGPT desktop, restart the app, open **Plugins**, choose the `zeroquarry-agent-plugin` marketplace, and install **ZeroQuarry**. ChatGPT availability for MCP-backed plugins depends on the account and workspace's custom MCP app support.
 
 ### Claude Code
 

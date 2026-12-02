@@ -5,7 +5,7 @@
   "version": "0.1.0",
   "description": "Find and triage vulnerabilities in source code, binaries, and authorized live targets; check pinned dependencies for known CVEs and KEV matches; and apply your organization's security and SDLC policy while writing code.",
   "author": "ZeroQuarry",
-  "icon": "icon.png",
+  "icon": "assets/icon.png",
   "category": "Code",
   "exampleQueries": [
     "Scan this repository for security vulnerabilities and triage the findings.",

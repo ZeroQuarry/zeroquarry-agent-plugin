@@ -20,6 +20,8 @@
         "developerName": "ZeroQuarry",
         "category": "Security",
         "websiteURL": "https://zeroquarry.com",
+        "composerIcon": "./assets/icon.png",
+        "logo": "./assets/icon.png",
         "defaultPrompt": [
           "Run a ZeroQuarry security scan on this repository.",
           "Check this project's pinned dependencies for known vulnerabilities.",

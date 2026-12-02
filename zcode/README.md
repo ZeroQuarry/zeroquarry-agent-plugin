@@ -12,7 +12,7 @@ zeroquarry/
 ├── .mcp.json                   # Streamable HTTP MCP connection to mcp.zeroquarry.com (OAuth)
 ├── skills/                     # shared skill core
 ├── commands/zeroquarry/        # namespaced slash commands
-├── icon.png
+├── assets/icon.png                 # shared brand mark
 ├── README.md
 └── LICENSE
 ```
