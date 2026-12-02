@@ -1,0 +1,54 @@
+#!/bin/sh
+# PostToolUse (Write|Edit) nudge: when a dependency manifest or lockfile is edited,
+# reminds the agent to check ZeroQuarry's free dependency watch / slopsquatting tools
+# and any served sdlc-dependency-updates policy. Silent on all other files.
+# Pure POSIX sh (no Node/Python/jq required); fails open on any unexpected error.
+
+case "${ZEROQUARRY_HOOKS_DISABLE:-}" in
+  ""|0) ;;
+  *) exit 0 ;;
+esac
+
+payload=$(cat 2>/dev/null) || exit 0
+[ -n "$payload" ] || exit 0
+
+# Extract an unescaped "file_path" (or fallback "path") JSON string value from tool_input.
+# Matching (^|[^\\]) skips escaped \"file_path\" occurrences inside file content strings.
+raw_match=$(printf '%s' "$payload" | grep -Eo '(^|[^\\])"file_path"[[:space:]]*:[[:space:]]*"[^"]+"' | head -n 1)
+if [ -z "$raw_match" ]; then
+  raw_match=$(printf '%s' "$payload" | grep -Eo '(^|[^\\])"path"[[:space:]]*:[[:space:]]*"[^"]+"' | head -n 1)
+fi
+[ -n "$raw_match" ] || exit 0
+file_path=$(printf '%s' "$raw_match" | sed -n 's/.*:[[:space:]]*"\([^"]*\)".*/\1/p')
+[ -n "$file_path" ] || exit 0
+
+# Normalize Windows backslashes and take basename.
+norm=$(printf '%s' "$file_path" | tr '\\' '/')
+base=${norm##*/}
+[ -n "$base" ] || exit 0
+
+matched=0
+case "$base" in
+  package.json|package-lock.json|pnpm-lock.yaml|yarn.lock|bun.lock|bun.lockb|\
+  pyproject.toml|requirements.txt|requirements-*.txt|requirements_*.txt|Pipfile|Pipfile.lock|poetry.lock|uv.lock|setup.py|setup.cfg|\
+  Cargo.toml|Cargo.lock|\
+  go.mod|go.sum|\
+  Gemfile|Gemfile.lock|\
+  pom.xml|build.gradle|build.gradle.kts|gradle.lockfile|\
+  composer.json|composer.lock|\
+  *.csproj|packages.config|Directory.Packages.props|\
+  pubspec.yaml|pubspec.lock|\
+  Package.swift|Package.resolved|\
+  mix.exs|mix.lock)
+    matched=1
+    ;;
+esac
+
+[ "$matched" -eq 1 ] || exit 0
+
+# Sanitize basename to safe JSON characters before interpolating.
+safe_base=$(printf '%s' "$base" | tr -cd 'A-Za-z0-9._-')
+[ -n "$safe_base" ] || safe_base="dependency manifest"
+
+printf '{"hookSpecificOutput":{"hookEventName":"PostToolUse","additionalContext":"Dependency file (%s) was modified. If packages were added or changed, check pinned vulnerabilities with ZeroQuarry'\''s free `get_dependency_watch`, vet newly introduced package names using the live `slopsquatting` skill if served, and load `sdlc-dependency-updates` via `list_skills` before proposing remediation or PRs."}}\n' "$safe_base"
+exit 0

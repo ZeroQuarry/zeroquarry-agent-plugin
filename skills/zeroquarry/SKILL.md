@@ -1,6 +1,6 @@
 ---
 name: zeroquarry
-description: Use whenever the user mentions ZeroQuarry or asks to run a security review, scan code, binaries, or authorized remote targets, check dependencies for CVEs or slopsquatting, set up recurring scans or integrations, apply organization policy, or get secure-coding guidance. Connects to ZeroQuarry MCP and routes to its live account-specific skills.
+description: Use for ZeroQuarry security reviews, code/binary/authorized remote scans, CVE or slopsquatting checks, recurring scan setup, secure coding, or organization security/SDLC policy. Routes to live account-scoped skills over ZeroQuarry MCP.
 ---
 
 # ZeroQuarry

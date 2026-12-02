@@ -1,0 +1,28 @@
+{
+  "hooks": {
+    "PreToolUse": [
+      {
+        "matcher": "^mcp__(plugin_zeroquarry_)?zeroquarry__",
+        "hooks": [
+          {
+            "type": "command",
+            "command": "sh \"${CLAUDE_PLUGIN_ROOT}/zcode/hooks/run-hook.cmd\" guard-zeroquarry-secrets || \"${CLAUDE_PLUGIN_ROOT}/zcode/hooks/run-hook.cmd\" guard-zeroquarry-secrets",
+            "timeoutMs": 5000
+          }
+        ]
+      }
+    ],
+    "PostToolUse": [
+      {
+        "matcher": "Write|Edit",
+        "hooks": [
+          {
+            "type": "command",
+            "command": "sh \"${CLAUDE_PLUGIN_ROOT}/zcode/hooks/run-hook.cmd\" nudge-dependency-check || \"${CLAUDE_PLUGIN_ROOT}/zcode/hooks/run-hook.cmd\" nudge-dependency-check",
+            "timeoutMs": 5000
+          }
+        ]
+      }
+    ]
+  }
+}
