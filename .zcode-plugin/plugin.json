@@ -1,0 +1,32 @@
+{
+  "name": "zeroquarry",
+  "displayName": "ZeroQuarry",
+  "displayName_i18n": {
+    "en": "ZeroQuarry",
+    "zh-CN": "ZeroQuarry 安全扫描"
+  },
+  "version": "0.1.2",
+  "description": "AI-native application security scanning, dependency vulnerability watch, and live org security policy skills served directly over ZeroQuarry's MCP server.",
+  "description_i18n": {
+    "en": "AI-native application security scanning, dependency vulnerability watch, and live org security policy skills served directly over ZeroQuarry's MCP server.",
+    "zh-CN": "通过 ZeroQuarry MCP 服务进行 AI 原生应用安全扫描、依赖漏洞监测，并动态加载账号级安全技能包与组织安全策略。"
+  },
+  "author": {
+    "name": "ZeroQuarry",
+    "url": "https://zeroquarry.com"
+  },
+  "homepage": "https://zeroquarry.com/platform/agents/",
+  "repository": "https://github.com/ZeroQuarry/zeroquarry-agent-plugin",
+  "license": "MIT",
+  "keywords": [
+    "security",
+    "application-security",
+    "mcp",
+    "devsecops",
+    "sdlc"
+  ],
+  "skills": "./skills",
+  "commands": "./zcode/commands",
+  "hooks": "./zcode/hooks/hooks.json",
+  "mcpServers": "./zcode/.mcp.json"
+}

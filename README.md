@@ -1,6 +1,6 @@
 # ZeroQuarry Agent Plugin
 
-The [ZeroQuarry](https://zeroquarry.com) security plugin for agent harnesses. One shared core of skills, packaged for **MiniMax Code**, **ChatGPT / Codex**, and **Claude Code**.
+The [ZeroQuarry](https://zeroquarry.com) security plugin for agent harnesses. One shared core of skills, packaged for **MiniMax Code**, **ChatGPT / Codex**, **Claude Code**, and **ZCode**.
 
 ZeroQuarry serves its skills pack live over MCP, so the plugin ships workflow guides rather than static copies that drift out of date — and your account's organization security policy is loaded at runtime, not baked into the package.
 
@@ -26,7 +26,9 @@ zeroquarry-agent-plugin/
 │   └── marketplace.json             # Codex and ChatGPT repo marketplace
 ├── .claude-plugin/
 │   ├── plugin.json                  # Claude Code / mcode 0.4.0+ manifest (MCP via ../mcp.json)
-│   └── marketplace.json             # Claude Code marketplace catalog
+│   └── marketplace.json             # Claude Code and ZCode marketplace catalog
+├── .zcode-plugin/
+│   └── plugin.json                  # ZCode manifest (preferred by ZCode over .claude-plugin/)
 ├── assets/
 │   └── icon.png                     # shared brand mark used by harness manifests
 ├── skills/                          # the shared core — one copy, every harness
@@ -39,13 +41,17 @@ zeroquarry-agent-plugin/
 │   ├── zeroquarry.mcp.json
 │   ├── README.md
 │   └── LICENSE
-├── zcode/                           # harness-specific: ZCode package source
-│   ├── .zcode-plugin/plugin.json
+├── zcode/                           # harness-specific: ZCode MCP, commands, and hooks
 │   ├── .mcp.json
 │   ├── commands/zeroquarry/         # ZCode slash commands
 │   │   ├── scan.md
 │   │   ├── policy.md
 │   │   └── deps.md
+│   ├── hooks/                       # ZCode PreToolUse / PostToolUse guardrails
+│   │   ├── hooks.json
+│   │   ├── run-hook.cmd
+│   │   ├── guard-zeroquarry-secrets
+│   │   └── nudge-dependency-check
 │   ├── README.md
 │   └── LICENSE
 ├── build.mjs                        # stages the per-harness packages from the shared core
@@ -53,7 +59,7 @@ zeroquarry-agent-plugin/
 └── LICENSE
 ```
 
-`skills/` and `assets/icon.png` are shared sources of truth. Harness-specific differences live in the manifests — the portable `extensions` namespaces in `plugin.json` / `mcp.json`, the MiniMax-native manifest under `minimax/`, and the ZCode manifest and slash commands under `zcode/`.
+`skills/` and `assets/icon.png` are shared sources of truth. Harness-specific differences live in the manifests — the portable `extensions` namespaces in `plugin.json` / `mcp.json`, the MiniMax-native manifest under `minimax/`, and the ZCode manifest, slash commands, and hooks under `.zcode-plugin/` and `zcode/`.
 
 ### Which harness reads what
 
@@ -63,7 +69,7 @@ zeroquarry-agent-plugin/
 | Claude Code | `.claude-plugin/plugin.json` | repository root, or `dist/agent-plugins/` |
 | MiniMax Code (local) | `.minimax-plugin/plugin.json` | `dist/minimax/` → `~/.minimax/plugins/zeroquarry` |
 | MiniMax marketplace | `.minimax-plugin/plugin.json` | `dist/zeroquarry-minimax-<version>.zip` |
-| ZCode | `.zcode-plugin/plugin.json` | `dist/zcode/plugin/`, catalog at `dist/zcode/marketplace.json` |
+| ZCode | `.zcode-plugin/plugin.json` | repository root (direct GitHub add), or `dist/zcode/zeroquarry/` + `dist/zcode/marketplace.json` |
 
 MiniMax Code resolves a plugin's manifest in this order: a root `plugin.json` (Agent Plugins 1.0), then `.minimax-plugin/plugin.json`, then `.claude-plugin/plugin.json`, then `.codex-plugin/plugin.json`. The MiniMax package is therefore staged separately — shipping the portable root manifest beside the MiniMax-native one would make MiniMax Code prefer the portable manifest and drop the icon, category, and example queries that only the native manifest can carry.
 
@@ -112,13 +118,7 @@ Claude Code caches installed plugins by `version`, so bump the `version` in `.cl
 
 ### ZCode
 
-Point ZCode's marketplace at the built ZCode catalog, then install **ZeroQuarry**:
-
-```bash
-node build.mjs     # writes dist/zcode/marketplace.json and dist/zcode/plugin/
-```
-
-ZCode reads `marketplace.json` from the marketplace root and resolves the plugin through its `source` path, so the staged `dist/zcode/` directory is the marketplace root and `dist/zcode/plugin/` is the package.
+Add this GitHub repository directly under **Plugin Marketplace → Add → Add Plugin Marketplace** (no local build required), then install **ZeroQuarry** from **Personal → `zeroquarry-agent-plugin`**. For standalone local builds, hooks, and slash commands, see [zcode/README.md](zcode/README.md).
 
 ## Build
 
@@ -127,7 +127,7 @@ node build.mjs            # stage dist/minimax, dist/agent-plugins and dist/zcod
 node build.mjs --install  # also install the MiniMax Code package locally
 ```
 
-The build stages the MiniMax Code package from the shared core and writes `dist/zeroquarry-minimax-<version>.zip` for marketplace submission. It verifies that every path each manifest references exists in the staged package.
+The build stages standalone packages from the shared core, verifies the MiniMax and ZCode manifests, skills, hooks, and MCP configs, and writes release ZIPs (`dist/zeroquarry-minimax-<version>.zip`, `dist/zeroquarry-agent-plugins-<version>.zip`, and `dist/zeroquarry-zcode-<version>.zip` with its SHA-256).
 
 ## Connect your ZeroQuarry account
 
@@ -136,6 +136,7 @@ The plugin ships no credentials.
 - **ChatGPT / Codex** — OAuth browser sign-in on first use; the client holds a refreshable token.
 - **MiniMax Code** — connect under **Settings → MCP**: browser sign-in where the client supports OAuth discovery, or a scoped personal API key from the ZeroQuarry console with the `mcp` scope, plus `read` and `scans:write`.
 - **Claude Code** — OAuth browser sign-in from `/mcp` → **Authenticate**; Claude Code stores and refreshes the token.
+- **ZCode** — automatic RFC 9728 OAuth browser sign-in on first connection, or a scoped API key (`mcp` + `read`, plus `scans:write` for scans) under **Settings → MCP**.
 
 Never paste a key into a prompt or commit it.
 
