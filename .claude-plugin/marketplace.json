@@ -1,20 +1,18 @@
 {
   "name": "zeroquarry-agent-plugin",
-  "interface": {
-    "displayName": "ZeroQuarry"
+  "owner": {
+    "name": "ZeroQuarry",
+    "url": "https://zeroquarry.com"
+  },
+  "metadata": {
+    "description": "ZeroQuarry security plugin for Claude Code."
   },
   "plugins": [
     {
       "name": "zeroquarry",
-      "source": {
-        "source": "local",
-        "path": "./"
-      },
-      "policy": {
-        "installation": "AVAILABLE",
-        "authentication": "ON_INSTALL"
-      },
-      "category": "Security"
+      "source": "./",
+      "description": "AI-native application security scanning, dependency vulnerability watch, and live organization policy skills from ZeroQuarry.",
+      "category": "security"
     }
   ]
 }

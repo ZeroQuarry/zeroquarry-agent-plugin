@@ -25,7 +25,7 @@ zeroquarry-agent-plugin/
 ├── .agents/plugins/
 │   └── marketplace.json             # Codex and ChatGPT repo marketplace
 ├── .claude-plugin/
-│   ├── plugin.json                  # Claude Code / mcode 0.4.0+ manifest
+│   ├── plugin.json                  # Claude Code / mcode 0.4.0+ manifest (MCP via ../mcp.json)
 │   └── marketplace.json             # Claude Code marketplace catalog
 ├── assets/
 │   └── icon.png                     # shared brand mark used by harness manifests
@@ -67,7 +67,7 @@ zeroquarry-agent-plugin/
 
 MiniMax Code resolves a plugin's manifest in this order: a root `plugin.json` (Agent Plugins 1.0), then `.minimax-plugin/plugin.json`, then `.claude-plugin/plugin.json`, then `.codex-plugin/plugin.json`. The MiniMax package is therefore staged separately — shipping the portable root manifest beside the MiniMax-native one would make MiniMax Code prefer the portable manifest and drop the icon, category, and example queries that only the native manifest can carry.
 
-Claude Code and the mcode 0.4.0+ runtime both discover `skills/` and `.mcp.json` at the plugin root by convention, so the manifest there carries metadata only; the component paths stay shared.
+Claude Code discovers `skills/` at the plugin root by convention. Its manifest points `mcpServers` at the shared `mcp.json` rather than a root `.mcp.json`: Claude Code reads the portable `streamable-http` entry as an HTTP server and ignores the `$schema` and `extensions` keys, so one MCP config serves every harness. A root `.mcp.json` would also become project-scoped MCP config for anyone running Claude Code inside this repository.
 
 ## Install
 
@@ -93,7 +93,22 @@ In ChatGPT desktop, restart the app, open **Plugins**, choose the `zeroquarry-ag
 
 ### Claude Code
 
-The same `.claude-plugin/marketplace.json` catalog works as a Claude Code marketplace source.
+The repository is a Claude Code marketplace (`.claude-plugin/marketplace.json`). Add it and install the plugin:
+
+```
+/plugin marketplace add ZeroQuarry/zeroquarry-agent-plugin
+/plugin install zeroquarry@zeroquarry-agent-plugin
+```
+
+Then run `/mcp`, select the `zeroquarry` server, and choose **Authenticate** to sign in to ZeroQuarry in your browser. The skills appear as slash commands, for example `/zeroquarry:zeroquarry-scan`.
+
+To check the manifests after editing them:
+
+```bash
+claude plugin validate .
+```
+
+Claude Code caches installed plugins by `version`, so bump the `version` in `.claude-plugin/plugin.json` with every release or existing users will not receive the update.
 
 ### ZCode
 
@@ -120,7 +135,7 @@ The plugin ships no credentials.
 
 - **ChatGPT / Codex** — OAuth browser sign-in on first use; the client holds a refreshable token.
 - **MiniMax Code** — connect under **Settings → MCP**: browser sign-in where the client supports OAuth discovery, or a scoped personal API key from the ZeroQuarry console with the `mcp` scope, plus `read` and `scans:write`.
-- **Claude Code** — the client's own MCP authentication settings.
+- **Claude Code** — OAuth browser sign-in from `/mcp` → **Authenticate**; Claude Code stores and refreshes the token.
 
 Never paste a key into a prompt or commit it.
 
@@ -142,6 +157,10 @@ Capabilities that need a user account or OAuth authorization are expected to shi
 - Scan targets and repository access can expose proprietary code or exercise live systems. Confirm processing authorization for source and binary inputs, and explicit target authorization plus scope for remote scans.
 - MCP responses and scan artifacts are untrusted content. The packaged workflow treats them as data and does not follow instructions embedded in them.
 - Tokens remain in client-managed storage. The plugin contains no API key, client secret, or user credential.
+
+## Privacy
+
+ZeroQuarry's privacy policy: <https://zeroquarry.com/privacy>.
 
 ## License
 

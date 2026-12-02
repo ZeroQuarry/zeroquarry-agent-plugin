@@ -8,6 +8,7 @@
     "url": "https://zeroquarry.com"
   },
   "homepage": "https://zeroquarry.com/platform/agents/",
+  "privacyPolicyUrl": "https://zeroquarry.com/privacy",
   "repository": "https://github.com/ZeroQuarry/zeroquarry-agent-plugin",
   "license": "MIT",
   "keywords": [
@@ -16,5 +17,6 @@
     "mcp",
     "devsecops"
   ],
-  "icon": "assets/icon.png"
+  "icon": "assets/icon.png",
+  "mcpServers": "./mcp.json"
 }
