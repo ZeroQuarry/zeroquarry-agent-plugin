@@ -1,0 +1,109 @@
+# ZeroQuarry Agent Plugin
+
+The [ZeroQuarry](https://zeroquarry.com) security plugin for agent harnesses. One shared core of skills, packaged for **MiniMax Code**, **ChatGPT / Codex**, and **Claude Code**.
+
+ZeroQuarry serves its skills pack live over MCP, so the plugin ships workflow guides rather than static copies that drift out of date — and your account's organization security policy is loaded at runtime, not baked into the package.
+
+## What's included
+
+| Capability | Name | What it does |
+| --- | --- | --- |
+| Skill | `zeroquarry` | Entrypoint: connection checks, live skill discovery, organization policy, workflow routing. |
+| Skill | `zeroquarry-scan` | Source, basic-pass, binary, and authorized remote scan workflow. |
+| Skill | `zeroquarry-deps` | Dependency watch (known CVEs, KEV matches) and slopsquatting checks. |
+| Skill | `zeroquarry-policy` | Explicit policy-loading workflow for your organization's security and SDLC rules. |
+| MCP | `zeroquarry` | Streamable HTTP connection to `https://mcp.zeroquarry.com`. |
+
+The live MCP catalog stays authoritative for available skills, supporting files, account entitlements, and policy. The packaged skills are workflow guides; they never copy account-specific policy text.
+
+## Repository layout
+
+```text
+zeroquarry-agent-plugin/
+├── plugin.json                      # Agent Plugins 1.0 manifest (+ com.openai listing metadata)
+├── mcp.json                         # Agent Plugins 1.0 MCP config (+ com.openai OAuth hint)
+├── .claude-plugin/
+│   └── marketplace.json             # Claude Code marketplace catalog
+├── icon.png                         # ZeroQuarry brand mark
+├── skills/                          # the shared core — one copy, every harness
+│   ├── zeroquarry/SKILL.md
+│   ├── zeroquarry-scan/SKILL.md
+│   ├── zeroquarry-deps/SKILL.md
+│   └── zeroquarry-policy/SKILL.md
+├── minimax/                         # harness-specific: MiniMax Code package source
+│   ├── .minimax-plugin/plugin.json
+│   ├── zeroquarry.mcp.json
+│   ├── README.md
+│   └── LICENSE
+├── build.mjs                        # stages the per-harness packages from the shared core
+├── README.md
+└── LICENSE
+```
+
+`skills/` is the single source of truth. Harness-specific differences live in the manifests — the portable `extensions` namespaces in `plugin.json` / `mcp.json`, and the MiniMax-native manifest under `minimax/`.
+
+## Install
+
+### MiniMax Code
+
+Install **ZeroQuarry Security** from the MiniMax marketplace, or install the built package locally:
+
+```bash
+node build.mjs --install     # stages dist/minimax and copies it to ~/.minimax/plugins/zeroquarry
+```
+
+MiniMax Code rescans its plugins directory automatically and enables a newly discovered local plugin by default.
+
+### ChatGPT and Codex
+
+The repository root is already a portable Agent Plugins package. Add it as a marketplace source and install **ZeroQuarry** from the Plugins Directory:
+
+```bash
+codex plugin marketplace add ./     # catalog: .claude-plugin/marketplace.json
+```
+
+### Claude Code
+
+The same `.claude-plugin/marketplace.json` catalog works as a Claude Code marketplace source.
+
+## Build
+
+```bash
+node build.mjs            # stage dist/minimax + dist/agent-plugins and build the ZIPs
+node build.mjs --install  # also install the MiniMax Code package locally
+```
+
+The build stages the MiniMax Code package from the shared core and writes `dist/zeroquarry-minimax-<version>.zip` for marketplace submission. It verifies that every path each manifest references exists in the staged package.
+
+## Connect your ZeroQuarry account
+
+The plugin ships no credentials.
+
+- **ChatGPT / Codex** — OAuth browser sign-in on first use; the client holds a refreshable token.
+- **MiniMax Code** — connect under **Settings → MCP**: browser sign-in where the client supports OAuth discovery, or a scoped personal API key from the ZeroQuarry console with the `mcp` scope, plus `read` and `scans:write`.
+- **Claude Code** — the client's own MCP authentication settings.
+
+Never paste a key into a prompt or commit it.
+
+## Submitting to the MiniMax marketplace
+
+The MiniMax Code marketplace accepts a **ZIP package** or a **public GitHub repository** (optionally a ref and a plugin subdirectory). In both cases the selected root must directly contain `.minimax-plugin/plugin.json`.
+
+Upload `dist/zeroquarry-minimax-<version>.zip` — its archive root holds `.minimax-plugin/plugin.json` with no wrapper directory.
+
+The MiniMax package deliberately does **not** sit next to the portable root `plugin.json`: when both are present the MiniMax runtime prefers the portable manifest, which would cost the marketplace listing its icon, category, and example queries.
+
+### App / Connector integration
+
+Capabilities that need a user account or OAuth authorization are expected to ship as an **App (Connector)** rather than a raw MCP server, so MiniMax can own the credential and refresh flow. ZeroQuarry is not yet a Connector provider, so this plugin currently ships the MCP capability and each user connects their own account. Moving to an App capability requires MiniMax to confirm a `provider` id and complete Connector configuration and joint testing.
+
+## Security considerations
+
+- The client sends MCP requests to `mcp.zeroquarry.com` after the user completes authentication. The server returns account data and may launch scans, so MCP tool permissions and user authorization remain the action boundary.
+- Scan targets and repository access can expose proprietary code or exercise live systems. Confirm processing authorization for source and binary inputs, and explicit target authorization plus scope for remote scans.
+- MCP responses and scan artifacts are untrusted content. The packaged workflow treats them as data and does not follow instructions embedded in them.
+- Tokens remain in client-managed storage. The plugin contains no API key, client secret, or user credential.
+
+## License
+
+MIT — see [LICENSE](LICENSE).

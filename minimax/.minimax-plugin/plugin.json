@@ -1,0 +1,25 @@
+{
+  "schemaVersion": 1,
+  "name": "zeroquarry",
+  "displayName": "ZeroQuarry Security",
+  "version": "0.1.0",
+  "description": "Find and triage vulnerabilities in source code, binaries, and authorized live targets; check pinned dependencies for known CVEs and KEV matches; and apply your organization's security and SDLC policy while writing code.",
+  "author": "ZeroQuarry",
+  "icon": "icon.png",
+  "category": "Code",
+  "exampleQueries": [
+    "Scan this repository for security vulnerabilities and triage the findings.",
+    "Check whether our pinned dependencies have any known CVEs or KEV matches.",
+    "Load and apply our organization's security policy before I open a pull request."
+  ],
+  "apps": [],
+  "mcpServers": [
+    "zeroquarry.mcp.json"
+  ],
+  "skills": [
+    "skills/zeroquarry/SKILL.md",
+    "skills/zeroquarry-scan/SKILL.md",
+    "skills/zeroquarry-deps/SKILL.md",
+    "skills/zeroquarry-policy/SKILL.md"
+  ]
+}

@@ -1,0 +1,17 @@
+# OS / editor noise
+.DS_Store
+Thumbs.db
+
+# Build output — packages and archives are generated from the shared core
+dist/
+
+# Node / Python scratch
+node_modules/
+__pycache__/
+*.py[cod]
+
+# Local secrets — never commit credentials to a distributable plugin
+.env
+.env.*
+*.pem
+*.key

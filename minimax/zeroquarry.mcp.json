@@ -1,0 +1,11 @@
+{
+  "schemaVersion": 1,
+  "mcpServers": {
+    "zeroquarry": {
+      "type": "streamable-http",
+      "url": "https://mcp.zeroquarry.com",
+      "description": "ZeroQuarry security scanning, dependency vulnerability watch, and account-scoped organization security policy.",
+      "timeout": 60000
+    }
+  }
+}

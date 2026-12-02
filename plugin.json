@@ -1,0 +1,31 @@
+{
+  "$schema": "https://agent-plugins.org/schemas/1.0.0/plugin.schema.json",
+  "name": "zeroquarry",
+  "version": "0.1.0",
+  "description": "AI-native application security scanning, dependency vulnerability watch, and live organization policy skills from ZeroQuarry.",
+  "author": {
+    "name": "ZeroQuarry",
+    "url": "https://zeroquarry.com"
+  },
+  "homepage": "https://zeroquarry.com/platform/agents/",
+  "repository": "https://github.com/ZeroQuarry/zeroquarry-agent-plugin",
+  "license": "MIT",
+  "keywords": ["security", "application-security", "mcp"],
+  "extensions": {
+    "com.openai": {
+      "interface": {
+        "displayName": "ZeroQuarry",
+        "shortDescription": "Security scans and finding workflows",
+        "longDescription": "Run ZeroQuarry security scans, check vulnerable dependencies, and load your live organization policy in ChatGPT and Codex.",
+        "developerName": "ZeroQuarry",
+        "category": "Security",
+        "websiteURL": "https://zeroquarry.com",
+        "defaultPrompt": [
+          "Run a ZeroQuarry security scan on this repository.",
+          "Check this project's pinned dependencies for known vulnerabilities.",
+          "Load and apply my organization's ZeroQuarry security policy."
+        ]
+      }
+    }
+  }
+}
