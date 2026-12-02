@@ -36,12 +36,21 @@ zeroquarry-agent-plugin/
 │   ├── zeroquarry.mcp.json
 │   ├── README.md
 │   └── LICENSE
+├── zcode/                           # harness-specific: ZCode package source
+│   ├── .zcode-plugin/plugin.json
+│   ├── .mcp.json
+│   ├── commands/zeroquarry/         # ZCode slash commands
+│   │   ├── scan.md
+│   │   ├── policy.md
+│   │   └── deps.md
+│   ├── README.md
+│   └── LICENSE
 ├── build.mjs                        # stages the per-harness packages from the shared core
 ├── README.md
 └── LICENSE
 ```
 
-`skills/` is the single source of truth. Harness-specific differences live in the manifests — the portable `extensions` namespaces in `plugin.json` / `mcp.json`, and the MiniMax-native manifest under `minimax/`.
+`skills/` is the single source of truth. Harness-specific differences live in the manifests — the portable `extensions` namespaces in `plugin.json` / `mcp.json`, the MiniMax-native manifest under `minimax/`, and the ZCode manifest and slash commands under `zcode/`.
 
 ### Which harness reads what
 
@@ -51,6 +60,7 @@ zeroquarry-agent-plugin/
 | Claude Code | `.claude-plugin/plugin.json` | repository root, or `dist/agent-plugins/` |
 | MiniMax Code (local) | `.minimax-plugin/plugin.json` | `dist/minimax/` → `~/.minimax/plugins/zeroquarry` |
 | MiniMax marketplace | `.minimax-plugin/plugin.json` | `dist/zeroquarry-minimax-<version>.zip` |
+| ZCode | `.zcode-plugin/plugin.json` | `dist/zcode/plugin/`, catalog at `dist/zcode/marketplace.json` |
 
 MiniMax Code resolves a plugin's manifest in this order: a root `plugin.json` (Agent Plugins 1.0), then `.minimax-plugin/plugin.json`, then `.claude-plugin/plugin.json`, then `.codex-plugin/plugin.json`. The MiniMax package is therefore staged separately — shipping the portable root manifest beside the MiniMax-native one would make MiniMax Code prefer the portable manifest and drop the icon, category, and example queries that only the native manifest can carry.
 
@@ -80,10 +90,20 @@ codex plugin marketplace add ./     # catalog: .claude-plugin/marketplace.json
 
 The same `.claude-plugin/marketplace.json` catalog works as a Claude Code marketplace source.
 
+### ZCode
+
+Point ZCode's marketplace at the built ZCode catalog, then install **ZeroQuarry**:
+
+```bash
+node build.mjs     # writes dist/zcode/marketplace.json and dist/zcode/plugin/
+```
+
+ZCode reads `marketplace.json` from the marketplace root and resolves the plugin through its `source` path, so the staged `dist/zcode/` directory is the marketplace root and `dist/zcode/plugin/` is the package.
+
 ## Build
 
 ```bash
-node build.mjs            # stage dist/minimax + dist/agent-plugins and build the ZIPs
+node build.mjs            # stage dist/minimax, dist/agent-plugins and dist/zcode, and build the ZIPs
 node build.mjs --install  # also install the MiniMax Code package locally
 ```
 

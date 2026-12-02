@@ -95,10 +95,42 @@ stage(ap, [
 ]);
 console.log('  ✓ dist/agent-plugins verified (portable Agent Plugins 1.0 + Claude Code manifest)');
 
+/* ---- ZCode package (ZCode marketplace) ---- */
+const zc = join(DIST, 'zcode');
+const zcPlugin = join(zc, 'plugin');
+stage(zcPlugin, [
+  ['zcode/.zcode-plugin', '.zcode-plugin'],
+  ['zcode/.mcp.json', '.mcp.json'],
+  ['zcode/commands', 'commands'],
+  ['zcode/README.md', 'README.md'],
+  ['zcode/LICENSE', 'LICENSE'],
+  ['icon.png', 'icon.png'],
+  ['skills', 'skills'],
+]);
+/* ZCode reads a marketplace catalog next to the plugin it points at. */
+const zcManifest = readJson(join(zcPlugin, '.zcode-plugin', 'plugin.json'));
+writeFileSync(join(zc, 'marketplace.json'), JSON.stringify({
+  name: `${PLUGIN_NAME}-agent-plugin`,
+  plugins: [{
+    name: zcManifest.name,
+    source: './plugin',
+    version: zcManifest.version,
+    description: zcManifest.description,
+    displayName: 'ZeroQuarry',
+    displayName_i18n: { 'zh-CN': 'ZeroQuarry 安全扫描' },
+    description_i18n: {
+      'zh-CN': '通过 ZeroQuarry MCP 服务进行 AI 原生应用安全扫描、依赖漏洞监测，并动态加载账号级安全技能包与组织安全策略。',
+    },
+    category: 'developer-tools',
+  }],
+}, null, 2) + '\n');
+console.log(`  ✓ dist/zcode verified (${zcManifest.skills}, ${zcManifest.commands}, ${zcManifest.mcpServers})`);
+
 /* ---- archives ---- */
 const zips = [
   [mm, join(DIST, `${PLUGIN_NAME}-minimax-${VERSION}.zip`)],
   [ap, join(DIST, `${PLUGIN_NAME}-agent-plugins-${VERSION}.zip`)],
+  [zc, join(DIST, `${PLUGIN_NAME}-zcode-${zcManifest.version}.zip`)],
 ];
 for (const [dir, out] of zips) {
   if (zip(dir, out)) console.log(`  ✓ ${out.replace(ROOT + '/', '')}`);

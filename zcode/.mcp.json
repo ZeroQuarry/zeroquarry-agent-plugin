@@ -1,0 +1,9 @@
+{
+  "mcpServers": {
+    "zeroquarry": {
+      "type": "http",
+      "url": "https://mcp.zeroquarry.com",
+      "timeoutMs": 60000
+    }
+  }
+}
