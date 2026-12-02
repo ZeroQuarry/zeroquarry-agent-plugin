@@ -23,6 +23,7 @@ zeroquarry-agent-plugin/
 ├── plugin.json                      # Agent Plugins 1.0 manifest (+ com.openai listing metadata)
 ├── mcp.json                         # Agent Plugins 1.0 MCP config (+ com.openai OAuth hint)
 ├── .claude-plugin/
+│   ├── plugin.json                  # Claude Code / mcode 0.4.0+ manifest
 │   └── marketplace.json             # Claude Code marketplace catalog
 ├── icon.png                         # ZeroQuarry brand mark
 ├── skills/                          # the shared core — one copy, every harness
@@ -41,6 +42,19 @@ zeroquarry-agent-plugin/
 ```
 
 `skills/` is the single source of truth. Harness-specific differences live in the manifests — the portable `extensions` namespaces in `plugin.json` / `mcp.json`, and the MiniMax-native manifest under `minimax/`.
+
+### Which harness reads what
+
+| Harness | Manifest it reads | Where the package is |
+| --- | --- | --- |
+| ChatGPT, Codex | `plugin.json` (root) | repository root, or `dist/agent-plugins/` |
+| Claude Code | `.claude-plugin/plugin.json` | repository root, or `dist/agent-plugins/` |
+| MiniMax Code (local) | `.minimax-plugin/plugin.json` | `dist/minimax/` → `~/.minimax/plugins/zeroquarry` |
+| MiniMax marketplace | `.minimax-plugin/plugin.json` | `dist/zeroquarry-minimax-<version>.zip` |
+
+MiniMax Code resolves a plugin's manifest in this order: a root `plugin.json` (Agent Plugins 1.0), then `.minimax-plugin/plugin.json`, then `.claude-plugin/plugin.json`, then `.codex-plugin/plugin.json`. The MiniMax package is therefore staged separately — shipping the portable root manifest beside the MiniMax-native one would make MiniMax Code prefer the portable manifest and drop the icon, category, and example queries that only the native manifest can carry.
+
+Claude Code and the mcode 0.4.0+ runtime both discover `skills/` and `.mcp.json` at the plugin root by convention, so the manifest there carries metadata only; the component paths stay shared.
 
 ## Install
 

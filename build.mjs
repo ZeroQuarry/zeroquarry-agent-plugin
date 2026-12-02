@@ -82,17 +82,18 @@ stage(mm, [
 ]);
 verify(mm, 'dist/minimax');
 
-/* ---- portable Agent Plugins 1.0 package ---- */
+/* ---- portable Agent Plugins 1.0 package (ChatGPT, Codex, Claude Code, mcode 0.3.x) ---- */
 const ap = join(DIST, 'agent-plugins');
 stage(ap, [
   ['plugin.json', 'plugin.json'],
   ['mcp.json', 'mcp.json'],
+  ['.claude-plugin', '.claude-plugin'],
   ['README.md', 'README.md'],
   ['LICENSE', 'LICENSE'],
   ['icon.png', 'icon.png'],
   ['skills', 'skills'],
 ]);
-console.log('  ✓ dist/agent-plugins verified (portable Agent Plugins 1.0)');
+console.log('  ✓ dist/agent-plugins verified (portable Agent Plugins 1.0 + Claude Code manifest)');
 
 /* ---- archives ---- */
 const zips = [

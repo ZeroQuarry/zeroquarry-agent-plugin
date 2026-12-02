@@ -1,0 +1,20 @@
+{
+  "name": "zeroquarry",
+  "displayName": "ZeroQuarry",
+  "version": "0.1.0",
+  "description": "AI-native application security scanning, dependency vulnerability watch, and live organization policy skills from ZeroQuarry.",
+  "author": {
+    "name": "ZeroQuarry",
+    "url": "https://zeroquarry.com"
+  },
+  "homepage": "https://zeroquarry.com/platform/agents/",
+  "repository": "https://github.com/ZeroQuarry/zeroquarry-agent-plugin",
+  "license": "MIT",
+  "keywords": [
+    "security",
+    "application-security",
+    "mcp",
+    "devsecops"
+  ],
+  "icon": "icon.png"
+}
